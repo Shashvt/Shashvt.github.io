@@ -2,33 +2,76 @@ import React, { useState } from 'react';
 import { Mail, Github, Linkedin, Send, CheckCircle2 } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 
+interface FormErrors {
+  name?: string;
+  email?: string;
+  subject?: string;
+  message?: string;
+}
+
+type FormStatus = 'idle' | 'error' | 'opening';
+
+// Accepts Unicode letters, spaces, hyphens, and apostrophes; must start with a letter and contain no digits
+const NAME_REGEX = /^\p{L}[\p{L}\s'-]*$/u;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 export const Contact: React.FC = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [status, setStatus] = useState<FormStatus>('idle');
+
+  const clearFieldError = (field: keyof FormErrors) => {
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+    if (status === 'opening') {
+      setStatus('idle');
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
 
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      setError('Please fill in your name, email, and message.');
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedSubject = subject.trim();
+    const trimmedMessage = message.trim();
+
+    const nextErrors: FormErrors = {};
+
+    if (!trimmedName || !NAME_REGEX.test(trimmedName)) {
+      nextErrors.name = 'Please enter a valid name (letters only).';
+    }
+
+    if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
+      nextErrors.email = 'Please enter a valid email address.';
+    }
+
+    if (!trimmedSubject) {
+      nextErrors.subject = 'Please enter a subject.';
+    }
+
+    if (!trimmedMessage) {
+      nextErrors.message = 'Please enter a message.';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      setStatus('error');
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError('Please enter a valid email address.');
-      return;
-    }
 
-    const mailSubject = encodeURIComponent(subject.trim() || `Portfolio Inquiry from ${name.trim()}`);
+    setErrors({});
+    setStatus('opening');
+
+    const mailSubject = encodeURIComponent(trimmedSubject);
     const mailBody = encodeURIComponent(
-      `Name: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`
+      `Name: ${trimmedName}\nEmail: ${trimmedEmail}\n\n${trimmedMessage}`
     );
 
-    setSubmitted(true);
     window.location.href = `mailto:${PROFILE.email}?subject=${mailSubject}&body=${mailBody}`;
   };
 
@@ -84,76 +127,145 @@ export const Contact: React.FC = () => {
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="contact-name" className="block text-xs font-bold uppercase tracking-wider text-[#4a0d18]">
+              <label
+                htmlFor="contact-name"
+                className="block text-xs font-bold uppercase tracking-wider text-[#4a0d18]"
+              >
                 Name
               </label>
               <input
                 id="contact-name"
                 type="text"
+                required
+                autoComplete="name"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearFieldError('name');
+                }}
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? 'contact-name-error' : undefined}
                 placeholder="Your name"
-                className="mt-1.5 w-full rounded-xl border border-black/15 bg-[#f9f4ef] px-4 py-3 text-sm text-black outline-none focus:border-[#821f2d]"
+                className={`mt-1.5 w-full rounded-xl border bg-[#f9f4ef] px-4 py-3 text-sm text-black outline-none transition ${
+                  errors.name
+                    ? 'border-rose-600 focus:border-rose-700'
+                    : 'border-black/15 focus:border-[#821f2d]'
+                }`}
               />
+              {errors.name && (
+                <p id="contact-name-error" className="mt-1.5 text-xs font-semibold text-rose-700" role="alert">
+                  {errors.name}
+                </p>
+              )}
             </div>
+
             <div>
-              <label htmlFor="contact-email" className="block text-xs font-bold uppercase tracking-wider text-[#4a0d18]">
+              <label
+                htmlFor="contact-email"
+                className="block text-xs font-bold uppercase tracking-wider text-[#4a0d18]"
+              >
                 Email
               </label>
               <input
                 id="contact-email"
                 type="email"
+                required
+                autoComplete="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearFieldError('email');
+                }}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? 'contact-email-error' : undefined}
                 placeholder="you@example.com"
-                className="mt-1.5 w-full rounded-xl border border-black/15 bg-[#f9f4ef] px-4 py-3 text-sm text-black outline-none focus:border-[#821f2d]"
+                className={`mt-1.5 w-full rounded-xl border bg-[#f9f4ef] px-4 py-3 text-sm text-black outline-none transition ${
+                  errors.email
+                    ? 'border-rose-600 focus:border-rose-700'
+                    : 'border-black/15 focus:border-[#821f2d]'
+                }`}
               />
+              {errors.email && (
+                <p id="contact-email-error" className="mt-1.5 text-xs font-semibold text-rose-700" role="alert">
+                  {errors.email}
+                </p>
+              )}
             </div>
           </div>
 
           <div>
-            <label htmlFor="contact-subject" className="block text-xs font-bold uppercase tracking-wider text-[#4a0d18]">
+            <label
+              htmlFor="contact-subject"
+              className="block text-xs font-bold uppercase tracking-wider text-[#4a0d18]"
+            >
               Subject
             </label>
             <input
               id="contact-subject"
               type="text"
+              required
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              onChange={(e) => {
+                setSubject(e.target.value);
+                clearFieldError('subject');
+              }}
+              aria-invalid={Boolean(errors.subject)}
+              aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
               placeholder="Project, internship, or collaboration"
-              className="mt-1.5 w-full rounded-xl border border-black/15 bg-[#f9f4ef] px-4 py-3 text-sm text-black outline-none focus:border-[#821f2d]"
+              className={`mt-1.5 w-full rounded-xl border bg-[#f9f4ef] px-4 py-3 text-sm text-black outline-none transition ${
+                errors.subject
+                  ? 'border-rose-600 focus:border-rose-700'
+                  : 'border-black/15 focus:border-[#821f2d]'
+              }`}
             />
+            {errors.subject && (
+              <p id="contact-subject-error" className="mt-1.5 text-xs font-semibold text-rose-700" role="alert">
+                {errors.subject}
+              </p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="contact-message" className="block text-xs font-bold uppercase tracking-wider text-[#4a0d18]">
+            <label
+              htmlFor="contact-message"
+              className="block text-xs font-bold uppercase tracking-wider text-[#4a0d18]"
+            >
               Message
             </label>
             <textarea
               id="contact-message"
               rows={4}
+              required
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                clearFieldError('message');
+              }}
+              aria-invalid={Boolean(errors.message)}
+              aria-describedby={errors.message ? 'contact-message-error' : undefined}
               placeholder="Tell me a bit about what you're building..."
-              className="mt-1.5 w-full rounded-xl border border-black/15 bg-[#f9f4ef] px-4 py-3 text-sm text-black outline-none focus:border-[#821f2d]"
+              className={`mt-1.5 w-full rounded-xl border bg-[#f9f4ef] px-4 py-3 text-sm text-black outline-none transition ${
+                errors.message
+                  ? 'border-rose-600 focus:border-rose-700'
+                  : 'border-black/15 focus:border-[#821f2d]'
+              }`}
             />
+            {errors.message && (
+              <p id="contact-message-error" className="mt-1.5 text-xs font-semibold text-rose-700" role="alert">
+                {errors.message}
+              </p>
+            )}
           </div>
 
-          {error && (
-            <p className="text-xs font-semibold text-rose-700" role="alert">
-              {error}
-            </p>
-          )}
-
-          {submitted && (
-            <p className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
-              <CheckCircle2 className="h-4 w-4" /> Opening your email client with your message ready to send.
+          {status === 'opening' && Object.keys(errors).length === 0 && (
+            <p className="flex items-center gap-2 text-xs font-semibold text-emerald-800" role="status">
+              <CheckCircle2 className="h-4 w-4 shrink-0" /> Opening your email client with your message ready to send.
             </p>
           )}
 
           <button
             type="submit"
-            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#4a0d18] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.1em] text-[#f1decb] transition hover:bg-[#6b0d21]"
+            className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#4a0d18] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.1em] text-[#f1decb] transition hover:bg-[#6b0d21]"
           >
             Compose Email <Send className="h-3.5 w-3.5" />
           </button>
