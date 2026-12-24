@@ -252,8 +252,10 @@ export const HeroStage: React.FC<HeroStageProps> = ({ mode, onModeChange }) => {
          ================================================================ */}
       <div
         ref={cameraRef}
-        className={`relative flex w-full flex-col items-center pt-20 pb-4 md:min-h-[100dvh] md:justify-end md:pt-16 md:pb-0 origin-[68%_65%] ${
-          mode === 'case' ? 'pointer-events-none' : ''
+        className={`flex w-full flex-col items-center pt-20 pb-4 md:min-h-[100dvh] md:justify-end md:pt-16 md:pb-0 origin-[68%_65%] ${
+          mode === 'case'
+            ? 'absolute inset-0 pointer-events-none opacity-0'
+            : 'relative'
         }`}
       >
         {/* Ambient spotlight */}
@@ -444,7 +446,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ mode, onModeChange }) => {
               <div className="relative mx-auto w-full max-w-[680px]">
                 <div className="rounded-t-2xl border-[8px] sm:border-[12px] border-zinc-800 bg-zinc-900 shadow-[0_24px_64px_rgba(0,0,0,0.45)]">
                   <div className="mx-auto mb-1.5 h-1.5 w-1.5 rounded-full bg-zinc-600" />
-                  <div className="laptop-sheen relative aspect-[16/10] w-full overflow-hidden rounded-sm bg-black">
+                  <div className="laptop-sheen relative min-h-[250px] sm:min-h-[290px] md:aspect-[16/10] w-full overflow-hidden rounded-sm bg-black">
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={project.id}
