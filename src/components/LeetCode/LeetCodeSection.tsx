@@ -1,45 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Code2, ExternalLink, Linkedin } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 
-interface LeetCodeStats {
-  totalSolved: number;
-  easySolved: number;
-  mediumSolved: number;
-  hardSolved: number;
-  ranking?: number;
-}
-
 export const LeetCodeSection: React.FC = () => {
-  const [stats, setStats] = useState<LeetCodeStats | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    fetch(`https://leetcode-stats-api.herokuapp.com/${encodeURIComponent(PROFILE.leetcodeUsername)}`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('unavailable'))))
-      .then((data) => {
-        if (!active) return;
-        if (data && data.status === 'success' && typeof data.totalSolved === 'number') {
-          setStats({
-            totalSolved: data.totalSolved,
-            easySolved: data.easySolved,
-            mediumSolved: data.mediumSolved,
-            hardSolved: data.hardSolved,
-            ranking: data.ranking,
-          });
-        }
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!active) return;
-        setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   return (
     <section
       id="coding"
@@ -58,33 +21,9 @@ export const LeetCodeSection: React.FC = () => {
             <h2 className="mt-2 font-display text-3xl sm:text-4xl uppercase tracking-tight">
               Solving One Problem At A Time.
             </h2>
-
-            {loading ? (
-              <div className="mt-4 h-16 animate-pulse rounded-xl bg-white/10" />
-            ) : stats ? (
-              <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-xl bg-white/10 p-3">
-                  <p className="text-[10px] uppercase tracking-wider text-white/60">Total</p>
-                  <p className="font-display text-2xl text-[#f1decb]">{stats.totalSolved}</p>
-                </div>
-                <div className="rounded-xl bg-emerald-500/15 p-3">
-                  <p className="text-[10px] uppercase tracking-wider text-emerald-300">Easy</p>
-                  <p className="font-display text-2xl text-emerald-200">{stats.easySolved}</p>
-                </div>
-                <div className="rounded-xl bg-amber-500/15 p-3">
-                  <p className="text-[10px] uppercase tracking-wider text-amber-300">Medium</p>
-                  <p className="font-display text-2xl text-amber-200">{stats.mediumSolved}</p>
-                </div>
-                <div className="rounded-xl bg-rose-500/15 p-3">
-                  <p className="text-[10px] uppercase tracking-wider text-rose-300">Hard</p>
-                  <p className="font-display text-2xl text-rose-200">{stats.hardSolved}</p>
-                </div>
-              </div>
-            ) : (
-              <p className="mt-3 text-sm leading-relaxed text-white/80">
-                Verified on resume: solved <strong className="text-[#f1decb]">400+ CodeChef problems</strong> covering SQL and Data Structures and Algorithms. Live LeetCode statistics are currently unavailable—view my profile directly below.
-              </p>
-            )}
+            <p className="mt-3 text-sm leading-relaxed text-white/80">
+              Regularly practicing data structures, algorithms and problem-solving on LeetCode.
+            </p>
           </div>
 
           <a
