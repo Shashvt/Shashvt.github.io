@@ -31,7 +31,7 @@ export const GitHubActivity: React.FC = () => {
   return (
     <section
       id="github"
-      className="relative bg-gradient-to-b from-[#4a0d18] to-[#3a0a14] py-24 px-5 md:px-10 text-white"
+      className="relative bg-gradient-to-b from-[#4a0d18] to-[#3a0a14] py-16 md:py-24 px-5 md:px-10 text-white"
     >
       <div className="mx-auto max-w-[1320px]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

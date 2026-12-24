@@ -35,7 +35,7 @@ export const Contact: React.FC = () => {
   return (
     <section
       id="contact"
-      className="relative bg-[#f1decb] py-24 px-5 md:px-10 text-[#0d0f0e]"
+      className="relative bg-[#f1decb] py-16 md:py-24 px-5 md:px-10 text-[#0d0f0e]"
     >
       <div className="mx-auto max-w-[1320px] grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5 space-y-6">

@@ -13,7 +13,7 @@ export const Skills: React.FC = () => {
   return (
     <section
       id="skills"
-      className="relative bg-[#4a0d18] py-24 px-5 md:px-10 text-white"
+      className="relative bg-[#4a0d18] py-16 md:py-24 px-5 md:px-10 text-white"
     >
       <div className="mx-auto max-w-[1320px]">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
